@@ -337,7 +337,7 @@
 
   /*  ----- Form ----- */
   form, input, select, textarea {
-
+    color: #000000;
     font-family:"amaranth", sans-serif;
     font-size:110%;
     padding:5px 10px 10px atuo;}
@@ -407,7 +407,7 @@ label.required:before {
   }
 
   input:valid{
-    color: var(--aquaBlue);
+    color: #000000;
   }
 
   input::placeholder{
