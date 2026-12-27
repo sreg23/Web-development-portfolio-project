@@ -4,41 +4,36 @@
 import mongoose from 'mongoose';
 import 'dotenv/config';
 
-// Connect based on the .env file parameters.
-mongoose.connect(
-    process.env.MONGODB_CONNECT_STRING,
-    { useNewUrlParser: true }
-);
-const db = mongoose.connection;
-
-// Confirm that the database has connected and print a message in the console.
-db.once("open", (err) => {
-    if(err){
-        res.status(500).json({ Error: 'Cannot connect to database.' });
-    } else  {
+// Connect to MongoDB and handle connection errors.
+mongoose.connect(process.env.MONGODB_CONNECT_STRING)
+    .then(() => {
         console.log('Success: You are now connected to bucket list database.');
-    }
-});
+    })
+    .catch(error => {
+        console.error('Database connection failed:', error);
+        process.exit(1);
+    });
+
 
 // SCHEMA: Define the collection's schema.
-const bucketListSchema = mongoose.Schema({ 
-    bucketTitle: { 
-        type: String, 
+const bucketListSchema = mongoose.Schema({
+    bucketTitle: {
+        type: String,
         required: [true, 'Title is required'],
         trim: true
 },
-bucketActivity: { 
-    type: String, 
+bucketActivity: {
+    type: String,
     required: [true, 'Activity is required'],
     trim: true
 },
-targetYear: { 
-    type: Number, 
+targetYear: {
+    type: Number,
     required: [true, 'Target year is required'],
     min: [2023, 'Target year must be greater than or equal to 2023']
 },
-deadlineDate: { 
-    type: Date, 
+deadlineDate: {
+    type: Date,
     required: [true, 'Deadline date is required'],
     default: Date.now,
     validate: {
@@ -50,18 +45,18 @@ deadlineDate: {
 }
 });
 
-// Compile the model from the schema 
+// Compile the model from the schema
 // by defining the collection name "buckets".
 const buckets = mongoose.model('Buckets', bucketListSchema);
 
 
 // CREATE model *****************************************
 const createBucketList = async (bucketTitle, bucketActivity, targetYear, deadlineDate) => {
-    const bucket = new buckets({ 
+    const bucket = new buckets({
         bucketTitle: bucketTitle,
-        bucketActivity: bucketActivity, 
-        targetYear: targetYear, 
-        deadlineDate: deadlineDate 
+        bucketActivity: bucketActivity,
+        targetYear: targetYear,
+        deadlineDate: deadlineDate
     });
     return bucket.save();
 }
@@ -76,7 +71,7 @@ const retrieveBucketItems = async () => {
 
 // RETRIEVE by ID
 const retrieveBucketByID = async (_id) => {
-    const query = buckets.findById({_id: _id});
+    const query = buckets.findById(_id);
     return query.exec();
 }
 
@@ -89,20 +84,20 @@ const deleteBucketById = async (_id) => {
 
 // UPDATE model *****************************************************
 const updateBucketList = async (_id, bucketTitle, bucketActivity, targetYear, deadlineDate) => {
-    const result = await buckets.replaceOne({_id: _id }, {
-        bucketTitle: bucketTitle,
-        bucketActivity: bucketActivity,
-        targetYear: targetYear,
-        deadlineDate: deadlineDate
-    });
-    return { 
-        _id: _id, 
-        bucketTitle: bucketTitle,
-        bucketActivity: bucketActivity,
-        targetYear: targetYear,
-        deadlineDate: deadlineDate 
-    }
-}
+    return buckets.findOneAndReplace(
+        { _id: _id },
+        {
+            bucketTitle: bucketTitle,
+            bucketActivity: bucketActivity,
+            targetYear: targetYear,
+            deadlineDate: deadlineDate
+        },
+        {
+            returnDocument: 'after',
+            runValidators: true
+        }
+    );
+};
 
 // EXPORT the variables for use in the controller file.
 export { createBucketList, retrieveBucketItems, retrieveBucketByID, updateBucketList, deleteBucketById }

@@ -92,8 +92,14 @@ app.put('/buckets/:_id', (req, res) => {
         req.body.deadlineDate
     )
         .then(bucket => {
-            console.log(`"${bucket.bucketTitle}" was updated.`);
-            res.json(bucket);
+            if (bucket !== null) {
+                console.log(`"${bucket.bucketTitle}" was updated.`);
+                res.status(200).json(bucket);
+            } else {
+                res.status(404).json({
+                    Error: 'Bucket not found, please check ID is correct.'
+                });
+            }
         })
         .catch(error => {
             console.log(error);
